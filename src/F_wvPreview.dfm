@@ -291,6 +291,7 @@ object frmWV2Preview: TFrmWebView2Preview
     OnStatusBarTextChanged = wbIEStatusBar
     OnMoveFocusRequested = wbIEMoveFocusRequested
     OnNavigationStarting = wbIENavigationStarting
+    OnFrameNavigationStarting = wbIEFrameNavigationStarting
     OnExecuteScriptWithResultCompleted = wbIEExecuteScriptWithResultCompleted
     Left = 8
     Top = 8

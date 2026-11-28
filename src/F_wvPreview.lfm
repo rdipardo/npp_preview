@@ -325,6 +325,7 @@ inherited FrmWebView2Preview: TFrmWebView2Preview
     OnInitializationError = wbIEInitializationError
     OnAfterCreated = wbIEAfterCreated
     OnNavigationStarting = wbIENavigationStarting
+    OnFrameNavigationStarting = wbIEFrameNavigationStarting
     OnHistoryChanged = wbIENavigationHistoryChange
     OnDocumentTitleChanged = wbIETitleChange
     OnMoveFocusRequested = wbIEMoveFocusRequested

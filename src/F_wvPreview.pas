@@ -64,6 +64,8 @@ type
       const Args: ICoreWebView2MoveFocusRequestedEventArgs);
     procedure wbIENavigationStarting({%H-}ASender: TObject; {%H-}const AWebView: ICoreWebView2;
       const Args: ICoreWebView2NavigationStartingEventArgs);
+    procedure wbIEFrameNavigationStarting({%H-}ASender: TObject; {%H-}const aFrame: ICoreWebView2Frame;
+      const Args: ICoreWebView2NavigationStartingEventArgs; {%H-}aFrameID: cardinal);
     procedure btnCloseStatusbarClick(Sender: TObject);
     procedure btnAboutClick(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
@@ -692,6 +694,26 @@ begin
       if FHasDefaultScript then
         wbIE.ExecuteScript(WideFormat(INJECT_USER_SCRIPT,
           ['https://' + ASSET_DOMAIN + '/' + ExtractFileName(FDefaultScript)]));
+    end;
+  finally
+    FreeAndNil(EventArgs);
+  end;
+end;
+
+procedure TFrmWebView2Preview.wbIEFrameNavigationStarting({%H-}ASender: TObject; {%H-}const aFrame: ICoreWebView2Frame;
+  const Args: ICoreWebView2NavigationStartingEventArgs; aFrameID: cardinal);
+const
+  Msg: WideString = 'An iframe is attempting to reach "%s".'#13#10'Allow this request?';
+  Caption: WideString = 'HTTP request from iframe detected';
+var
+  EventArgs : TCoreWebView2NavigationStartingEventArgs;
+begin
+  try
+    EventArgs := TCoreWebView2NavigationStartingEventArgs.Create(Args);
+    if not StartsText('https://'+APP_DOMAIN, {$ifdef FPC}UTF8Encode{$endif}(EventArgs.URI)) then
+    begin
+      EventArgs.Cancel :=
+        (IDNO = MessageBoxW(Npp.NppData.NppHandle, @(WideFormat(Msg, [EventArgs.Uri]))[1], @Caption[1], MB_YESNO+MB_ICONQUESTION+MB_DEFBUTTON2));
     end;
   finally
     FreeAndNil(EventArgs);
