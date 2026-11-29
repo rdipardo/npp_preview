@@ -12,7 +12,7 @@
     "build": "npm run marked:pack && npm run hljs:pack && npm run wireloom:pack"
   },
   "devDependencies": {
-    "@babel/cli": "^8.0.6",
+    "@babel/cli": "^8.1.4",
     "@babel/core": "^8.0.6",
     "@babel/preset-env": "^8.0.6",
     "core-js": "^3.50.0",
