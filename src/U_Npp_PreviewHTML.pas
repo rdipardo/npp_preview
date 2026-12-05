@@ -880,9 +880,19 @@ procedure TNppPluginPreviewHTML.DoModified(const hwnd: HWND; const modificationT
 begin
   if (modificationType and (SC_MOD_INSERTTEXT or SC_MOD_DELETETEXT) <> 0) then begin
     if Assigned(frmIEPreview) and frmIEPreview.Visible then
-      frmIEPreview.ResetTimer
+    begin
+      if frmIEPreview.tmrAutorefresh.Interval <> 0 then
+        frmIEPreview.ResetTimer
+      else
+        frmIEPreview.btnRefresh.Click;
+    end
     else if Assigned(frmWV2Preview) and frmWV2Preview.Visible then
-      frmWV2Preview.ResetTimer;
+    begin
+      if frmWV2Preview.tmrAutorefresh.Interval <> 0 then
+        frmWV2Preview.ResetTimer
+      else
+        frmWV2Preview.btnRefresh.Click;
+    end;
   end;
   inherited;
 end {TNppPluginPreviewHTML.DoModified};

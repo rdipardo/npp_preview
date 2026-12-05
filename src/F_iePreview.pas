@@ -695,7 +695,7 @@ begin
   { Thread started before the form was visible -- refresh preview }
   if FEnsureRendered then
    ResetTimer
-  else
+  else if tmrAutorefresh.Interval <> 0 then
    PrevTimerID := SetTimer(Handle, 0, tmrAutorefresh.Interval, @PreviewRefreshTimer);
 end;
   FFilterThread := nil;
@@ -760,7 +760,10 @@ begin
   SendMessage(self.Npp.NppData.NppHandle, NPPM_SETMENUITEMCHECK, self.CmdID, 1);
   FEnsureRendered := True;
   FReloadDOM := True;
-  ResetTimer;
+  if tmrAutorefresh.Interval <> 0 then
+    ResetTimer
+  else
+    PrevTimerID := SetTimer(Handle, 0, 1000, @PreviewRefreshTimer);
 end;
 
 { ------------------------------------------------------------------------------------------------ }
