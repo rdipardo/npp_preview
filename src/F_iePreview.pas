@@ -553,8 +553,11 @@ end {TFrmIEPreview.ReloadSettings};
 { ------------------------------------------------------------------------------------------------ }
 procedure TFrmIEPreview.ResetTimer;
 begin
-  tmrAutorefresh.Enabled := False;
-  tmrAutorefresh.Enabled := True;
+  if tmrAutorefresh.Interval <> 0 then begin
+    tmrAutorefresh.Enabled := False;
+    tmrAutorefresh.Enabled := True;
+  end else
+    PrevTimerID := SetTimer(Handle, 0, 1000, @PreviewRefreshTimer);
 end {TFrmIEPreview.ResetTimer};
 
 { ------------------------------------------------------------------------------------------------ }
@@ -760,10 +763,7 @@ begin
   SendMessage(self.Npp.NppData.NppHandle, NPPM_SETMENUITEMCHECK, self.CmdID, 1);
   FEnsureRendered := True;
   FReloadDOM := True;
-  if tmrAutorefresh.Interval <> 0 then
-    ResetTimer
-  else
-    PrevTimerID := SetTimer(Handle, 0, 1000, @PreviewRefreshTimer);
+  ResetTimer;
 end;
 
 { ------------------------------------------------------------------------------------------------ }

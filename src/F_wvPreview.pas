@@ -968,8 +968,11 @@ end {TFrmWebView2Preview.ReloadSettings};
 { ------------------------------------------------------------------------------------------------ }
 procedure TFrmWebView2Preview.ResetTimer;
 begin
-  tmrAutorefresh.Enabled := False;
-  tmrAutorefresh.Enabled := True;
+  if tmrAutorefresh.Interval <> 0 then begin
+    tmrAutorefresh.Enabled := False;
+    tmrAutorefresh.Enabled := True;
+  end else
+    PrevTimerID := SetTimer(Handle, 0, 1000, @PreviewRefreshTimer);
 end {TFrmWebView2Preview.ResetTimer};
 
 { ------------------------------------------------------------------------------------------------ }
@@ -1180,10 +1183,7 @@ begin
     wbIE.Resume;
   FEnsureRendered := True;
   FReloadDOM := True;
-  if tmrAutorefresh.Interval <> 0 then
-    ResetTimer
-  else
-    PrevTimerID := SetTimer(Handle, 0, 1000, @PreviewRefreshTimer);
+  ResetTimer;
 end;
 
 { ------------------------------------------------------------------------------------------------ }
