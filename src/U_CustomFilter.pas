@@ -67,13 +67,41 @@ constructor TCustomFilterThread.Create(const Data: TFilterData);
 begin
   FData := Data;
   Self.OnTerminate := Data.OnTerminate;
-  inherited Create(False);
+  inherited Create({CreateSuspended} True);
 end {TCustomFilter.Create};
 
 { ------------------------------------------------------------------------------------------------ }
 destructor TCustomFilterThread.Destroy;
+const
+  TLS_MINIMUM_AVAILABLE = $40;
+var
+  TlsIndex, WaitResult: LongWord;
 begin
   FreeAndNil(FData.FilterInfo);
+{$ifdef fpc}
+  if Suspended or not Terminated then
+  begin
+    try
+      if Suspended then
+      begin
+        OnTerminate := nil;
+        Start;
+      end;
+      WaitResult := WaitForSingleObjectEx(Self.Handle, 1000, False);
+      { FIXME: Resumed threads never return from `WaitFor...' -- RTL bug? }
+      if WaitResult = WAIT_TIMEOUT then
+      begin
+        WaitResult := GetLastError;
+        for TlsIndex:=0 to TLS_MINIMUM_AVAILABLE - 1 do
+          if Assigned(TlsGetValue(TlsIndex)) then
+            TlsSetValue(TlsIndex, nil);
+        SetLastError(WaitResult);
+      end;
+    finally
+      TerminateThread(Self.Handle, 0);
+    end;
+  end;
+{$endif}
   inherited;
 end {TCustomFilterThread.Destroy};
 

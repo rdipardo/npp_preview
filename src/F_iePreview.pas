@@ -72,9 +72,11 @@ type
     FSciDirectPtr: HWND;
     FSciDirectFunc: TScintillaMessageFnc;
     FScrollPositions: TDictionary<TBufferID,TPoint>;
+    FThreadQueue: array[0..15] of TCustomFilterThread;
     FFilterThread: TCustomFilterThread;
     FScrollTop: Integer;
     FScrollLeft: Integer;
+    FThreadQueueFront, FThreadQueueBack: Integer;
     FUsingIE11Features: Boolean;
     FEnsureRendered: Boolean;
     FReloadDOM: Boolean;
@@ -229,6 +231,8 @@ end;
 procedure TFrmIEPreview.FormCreate(Sender: TObject);
 begin
   FScrollPositions := TDictionary<TBufferID,TPoint>.Create;
+  FThreadQueueFront := 0;
+  FThreadQueueBack := 0;
   //self.KeyPreview := true; // special hack for input forms
   self.OnFloat := self.FormFloat;
   self.OnDock := self.FormDock;
@@ -238,9 +242,12 @@ begin
 end {TFrmIEPreview.FormCreate};
 { ------------------------------------------------------------------------------------------------ }
 procedure TFrmIEPreview.FormDestroy(Sender: TObject);
+var I: Integer;
 begin
   FreeAndNil(FScrollPositions);
-  FreeAndNil(FFilterThread);
+  for I:=0 to Length(FThreadQueue) - 1 do
+    if Assigned(FThreadQueue[I]) then
+      FreeAndNil(FThreadQueue[I]);
   inherited;
 end {TFrmIEPreview.FormDestroy};
 
@@ -292,8 +299,6 @@ begin
   try
     tmrAutorefresh.Enabled := False;
     PreserveDOM := False;
-ODS('FreeAndNil(FFilterThread);');
-    FreeAndNil(FFilterThread);
     SaveScrollPos;
     GetDirectFunction;
     ContentStream.Text := PLACEHOLDER_CONTENT;
@@ -326,10 +331,17 @@ ODS('FreeAndNil(FFilterThread);');
 
       HTML := ContentStream.Text;
       if IsCustom then begin
-//MessageBox(Npp.NppData.NppHandle, PChar(Format('FilterName: %s', [FilterName])), 'PreviewHTML', MB_ICONINFORMATION);
-        wbIEStatusTextChange(wbIE, WideFormat('Running filter %s...', [FilterName]));
+        FFilterThread := FThreadQueue[FThreadQueueFront];
+        if Assigned(FFilterThread) and FFilterThread.Suspended then begin
+          FFilterThread.Start;
+          FFilterThread.WaitFor;
+        end;
         if ExecuteCustomFilter(FilterName, HTML, BufferID) then begin
-          PrevTimerID := SetTimer(Handle, 0, 800, @PreviewRefreshTimer);
+          wbIEStatusTextChange(wbIE, WideFormat('Running filter %s...', [FilterName]));
+          FThreadQueue[FThreadQueueBack] := FFilterThread;
+          if not Assigned(FThreadQueue[FThreadQueueFront]) then
+            FThreadQueueFront := FThreadQueueBack;
+          FThreadQueueBack := (FThreadQueueBack + 1) mod Length(FThreadQueue);
           Exit;
         end else begin
           wbIEStatusTextChange(wbIE, WideFormat('Failed filter %s...', [FilterName]));
@@ -702,6 +714,7 @@ begin
    PrevTimerID := SetTimer(Handle, 0, tmrAutorefresh.Interval, @PreviewRefreshTimer);
 end;
   FFilterThread := nil;
+  FThreadQueueFront := (FThreadQueueFront + 1) mod Length(FThreadQueue);
   SendMessage(Npp.CurrentScintilla, SCI_GRABFOCUS, 0, 0);
 end {TFrmIEPreview.FilterThreadTerminate};
 
