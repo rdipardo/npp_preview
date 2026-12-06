@@ -744,6 +744,10 @@ const
 var
   EventArgs : TCoreWebView2NavigationStartingEventArgs;
 begin
+{$ifdef CPUx86}
+  // TODO: Diagnose a consistent AV whenever the event args ctor is called in a 32-bit process.
+  Exit;
+{$endif}
   try
     EventArgs := TCoreWebView2NavigationStartingEventArgs.Create(Args);
     if not StartsText('https://'+APP_DOMAIN, {$ifdef FPC}UTF8Encode{$endif}(EventArgs.URI)) then
