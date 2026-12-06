@@ -44,7 +44,7 @@ jobs:
           win32: true
       - run:
          name: Build and Pack
-         command: .\lazarus\make_release.cmd
+         command: .\build.cmd Debug 32 & .\build.cmd Debug 64
          shell: cmd.exe
       - unless:
           condition:
@@ -55,8 +55,8 @@ jobs:
             - run:
                name: Prepare Artifacts
                command: |
-                 7z a -tzip << pipeline.parameters.plugin_name >>_x64.zip ./src/config/* ./out/x86_64-win64/Release/*.dll
-                 7z a -tzip << pipeline.parameters.plugin_name >>_win32.zip ./src/config/* ./out/i386-win32/Release/*.dll
+                 7z a -tzip << pipeline.parameters.plugin_name >>_x64.zip ./src/config/*.* ./src/config/ext ./out/x86_64-win64/Debug/*.*
+                 7z a -tzip << pipeline.parameters.plugin_name >>_win32.zip ./src/config/*.* ./src/config/ext ./out/i386-win32/Debug/*.*
             - store_artifacts:
                 name: Upload << pipeline.parameters.plugin_name >>_win32.zip
                 path: << pipeline.parameters.plugin_name >>_win32.zip
