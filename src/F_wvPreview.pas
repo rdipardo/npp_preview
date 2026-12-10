@@ -196,9 +196,17 @@ const
     '   js.src = "https://cdn.jsdelivr.net/npm/%s";' +
     '   js.defer = true;' +
     '   js.onload = (e) => {' +
-    '       if (/(katex).*\/auto\-render(\.min)?\.js$/i.test(e.target.src))' +
-    '         renderMathInElement(document.body);' +
-    '       };' +
+    '       if (/(katex).*\/auto\-render(\.min)?\.js$/i.test(e.target.src)) {' +
+    '         renderMathInElement(document.body, {' +
+    '           delimiters: [' +
+    '             { left: "$$", right: "$$", display: true },' +
+    '             { left: "\[", right: "\]", display: true },' +
+    '             { left: "$", right: "$", display: false },' +
+    '             { left: "\(", right: "\)", display: false }' +
+    '           ]' +
+    '         });' +
+    '       }' +
+    '   };' +
     '   document.head.insertAdjacentElement("beforeend", js);' +
     ' } catch (_) { }' +
     '}, 0);';
