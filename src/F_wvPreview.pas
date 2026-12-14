@@ -35,6 +35,11 @@ uses
 type
   TBufferID = NativeInt;
 
+  TResourceList = class(TStringList)
+    function Find(const S: string): Boolean; overload;
+    function IndexOf(const S: string): Integer; override;
+  end;
+
   TFrmWebView2Preview = class(TNppDockingForm)
     wbHost: TWVWindowParent;
     wbIE: TWVBrowser;
@@ -86,7 +91,7 @@ type
     FSciDirectFunc: TScintillaMessageFnc;
     FScrollPositions: TDictionary<TBufferID,TPoint>;
     FFilterThread: TCustomFilterThread;
-    FRemoteAssets: TStringList;
+    FRemoteAssets: TResourceList;
     FDefaultStyleSheet, FDefaultScript: wvString;
     FHasDefaultStyle, FHasDefaultScript: Boolean;
     FEnsureRendered: Boolean;
@@ -332,7 +337,7 @@ end;
 procedure TFrmWebView2Preview.FormCreate(Sender: TObject);
 begin
   FScrollPositions := TDictionary<TBufferID,TPoint>.Create;
-  FRemoteAssets := TStringList.Create;
+  FRemoteAssets := TResourceList.Create;
   FPreserveScrollPosition := True;
   //self.KeyPreview := true; // special hack for input forms
   self.OnFloat := self.FormFloat;
@@ -391,7 +396,7 @@ procedure TFrmWebView2Preview.btnRefreshClick(Sender: TObject);
 var
   BufferID: TBufferID;
   Lexer: TNppLang;
-  IsHTML, IsXML, IsCustom, IsMarkdown, IsWireloom: Boolean;
+  IsHTML, IsXML, IsLaTeX, IsCustom, IsMarkdown, IsWireloom: Boolean;
   DarkTheme, PreserveDOM: Boolean;
   Size: WPARAM;
   HTML, PlainText: TUnicodeStreamString;
@@ -454,8 +459,10 @@ ODS('FreeAndNil(FFilterThread);');
       end else if IsMarkdown or IsWireloom then begin
         SendMessage(Self.Npp.NppData.NppHandle, NPPM_GETNAMEPART, MAX_PATH, LPARAM(@BufferName[0]));
         PlainText := Copy(HTML, 0, Length(HTML) - Length(TUnicodeStreamString(#$0000)));
-        // TODO: Determine exactly which remote scripts need reloading to work (e.g., MathJax, KaTeX)
-        PreserveDOM := (not FReloadDOM) and (FRemoteAssets.Count = 0) and FScrollPositions.ContainsKey(BufferID);
+        IsLaTeX := FRemoteAssets.Find('mathjax') or FRemoteAssets.Find('katex');
+        if IsLaTeX then
+          PlainText := TeXEncode(PlainText);
+        PreserveDOM := (not FReloadDOM) and (not IsLaTeX) and FScrollPositions.ContainsKey(BufferID);
         DarkTheme := Npp.IsDarkModeEnabled;
         if not PreserveDOM then begin
           if IsWireloom then
@@ -1283,6 +1290,29 @@ begin
   inherited;
 end;
 {$endif}
+
+{ TResourceList }
+
+function TResourceList.Find(const S: string): Boolean;
+begin
+  Result := (IndexOf(S) > -1);
+end;
+
+function TResourceList.IndexOf(const S: string): Integer;
+var
+  SubStr, Str: string;
+begin
+  if not CaseSensitive then
+    SubStr := LowerCase(S);
+  for Result := 0 to Count - 1 do begin
+    Str := Strings[Result];
+    if not CaseSensitive then
+      Str := LowerCase(Str);
+    if Pos(SubStr, Str) <> 0 then
+      Exit;
+  end;
+  Result := -1;
+end;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 initialization

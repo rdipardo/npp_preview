@@ -36,6 +36,7 @@ function PrepareWLScript(Markup: TUnicodeStreamString; DarkTheme: Boolean): TUni
 function PrepareCodeBlockScript(const MIME, Theme: TUnicodeStreamString): TUnicodeStreamString;
 function GetThemeName(PrefersDark: Boolean): TUnicodeStreamString;
 function JsonEncode(const AString: TUnicodeStreamString): TUnicodeStreamString;
+function TeXEncode(const AString: TUnicodeStreamString): TUnicodeStreamString;
 
 type
   { ES5-compatible extensions for Internet Explorer }
@@ -181,6 +182,32 @@ begin
         ''#9, '\t', [rfReplaceAll]),
       ''#8, '\b', [rfReplaceAll])
 {$endif};
+end;
+
+function TeXEncode(const AString: TUnicodeStreamString): TUnicodeStreamString;
+  function ReplaceAll(const S, SubStr, NewStr: TUnicodeStreamString): TUnicodeStreamString;
+  begin
+    Result := {$ifdef FPC}WideStringReplace{$else}StringReplace{$endif}(S, SubStr, NewStr, [rfReplaceAll]);
+  end;
+begin
+  Result :=
+    ReplaceAll(
+      ReplaceAll(
+        ReplaceAll(
+          ReplaceAll(
+            ReplaceAll(
+              ReplaceAll(
+                ReplaceAll(
+                  ReplaceAll(
+                    ReplaceAll(AString, '\\', '\\\\'),
+                  '\$', '\\$'),
+                '\{', '\\{'),
+              '\}', '\\}'),
+            '\,', '\\,'),
+          '\:', '\\:'),
+        '\>', '\\>'),
+      '\;', '\\;'),
+    '\!', '\\!');
 end;
 
 function BoolToStr(Expr: Boolean; const IfTrue, IfFalse: string): TUnicodeStreamString; overload;
