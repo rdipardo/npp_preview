@@ -1,6 +1,6 @@
 # Preview HTML
 
-![Built with Free Pascal][fpc] [![cci-badge][]][cci-status]
+![Built with Free Pascal][fpc] [![noai-badge][]][noai-explainer] [![cci-badge][]][cci-status]
 
 <div align="center">
   <picture>
@@ -32,9 +32,6 @@ It is written in Object Pascal and can be built using [Delphi] or [Lazarus].
 
 Issues can be reported [on GitHub](https://github.com/rdipardo/npp_preview/issues). Visit [the wiki](https://github.com/rdipardo/npp_preview/wiki) to learn more.
 
-<hr>
-
-[![Made by people. No generative AI in the words, images or code.][noai-badge]][noai-explainer]
 
 [Delphi]: https://www.embarcadero.com/products/delphi/starter
 [Lazarus]: https://www.lazarus-ide.org
@@ -44,4 +41,4 @@ Issues can be reported [on GitHub](https://github.com/rdipardo/npp_preview/issue
 [cci-badge]: https://circleci.com/gh/rdipardo/npp_preview.svg?style=svg
 [fpc]: https://img.shields.io/github/languages/top/rdipardo/npp_preview?style=flat-square&color=lightblue&label=Free%20Pascal&logo=lazarus
 [noai-explainer]: https://www.aihonestybadge.com
-[noai-badge]: https://www.aihonestybadge.com/badges/no-ai.svg
+[noai-badge]: https://www.aihonestybadge.com/badges/no-ai-small.svg

@@ -1,6 +1,16 @@
 Preview HTML plugin for Notepad++
 =================================
 
+v1.4.9.0, 2026-12-16
+--------------------
+- Fixed: new thread scheduling logic has been added to mitigate resource usage by external HTML generators ([#12]) 
+- Fixed: previews remain responsive even when the `AutoRefresh.Interval` option is `0`
+- Fixed: (IE) previews do not require a file reload to refresh, regressed in version 1.4.8
+- Fixed: (WebView2) non-alphabetic LaTeX macros are escaped before Markdown rendering ([#14]) 
+- Changed: (WebView2) inline math between `$`s is enabled when loading KaTeX's auto-render script 
+- Changed: `<iframe>` elements cannot request remote resources without user consent (x64 versions only; [#17]) 
+- Added: previews can now be saved to disk as static HTML files ([#13])
+
 v1.4.8.0, 2026-10-20
 --------------------
 - Changed: release DLLs are now digitally signed
@@ -154,6 +164,10 @@ v1.1.0.0, 2013-01-20
 [#8]: https://github.com/rdipardo/npp_preview/issues/8
 [#9]: https://github.com/rdipardo/npp_preview/issues/9
 [#11]: https://github.com/rdipardo/npp_preview/issues/11#issuecomment-5455482287
+[#12]: https://github.com/rdipardo/npp_preview/issues/12
+[#13]: https://github.com/rdipardo/npp_preview/issues/13
+[#14]: https://github.com/rdipardo/npp_preview/issues/14
+[#17]: https://github.com/rdipardo/npp_preview/issues/17
 [wiki homepage]: https://github.com/rdipardo/npp_preview/wiki
 [custom filters]: https://github.com/rdipardo/npp_preview/wiki/Filters
 [v1480-feat]: https://github.com/rdipardo/npp_preview/wiki/Settings#extensions

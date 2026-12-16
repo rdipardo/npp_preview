@@ -12,14 +12,14 @@
     "build": "npm run marked:pack && npm run hljs:pack && npm run wireloom:pack"
   },
   "devDependencies": {
-    "@babel/cli": "^8.0.6",
-    "@babel/core": "^8.0.6",
-    "@babel/preset-env": "^8.0.6",
-    "core-js": "^3.50.0",
-    "esbuild": "0.28.2"
+    "@babel/cli": "^8.1.8",
+    "@babel/core": "^8.1.8",
+    "@babel/preset-env": "^8.1.5",
+    "core-js": "^3.51.0",
+    "esbuild": "^0.28.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "core-js@3.50.0": true
+    "core-js@3.51.0": true
   }
 }
