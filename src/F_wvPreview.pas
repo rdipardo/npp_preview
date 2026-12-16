@@ -864,7 +864,7 @@ const
     '  });' +
     ' } catch (_){ }' +
     ' const getDocType = () => {' +
-    '   if (document.doctype && !document.doctype.publicId) {' +
+    '   if (!document.doctype || !document.doctype.publicId) {' +
     '     return `<!DOCTYPE html>`;' +
     '   } else if (document.doctype && !document.doctype.systemId) {' +
     '     return `<!DOCTYPE html PUBLIC "${document.doctype.publicId}">`;' +

@@ -908,7 +908,7 @@ const
     '  } catch (_) {' +
     '  }' +
     '  var getDocType = function getDocType2() {' +
-    '    if (document.doctype && !document.doctype.publicId) {' +
+    '    if (!document.doctype || !document.doctype.publicId) {' +
     '      return "<!DOCTYPE html>";' +
     '    } else if (document.doctype && !document.doctype.systemId) {' +
     '      return "<!DOCTYPE html PUBLIC \"".concat(document.doctype.publicId, "\"");' +
