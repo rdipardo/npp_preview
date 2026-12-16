@@ -90,6 +90,8 @@ type
     FSciDirectPtr: HWND;
     FSciDirectFunc: TScintillaMessageFnc;
     FScrollPositions: TDictionary<TBufferID,TPoint>;
+    FThreadQueue: array[0..15] of TCustomFilterThread;
+    FThreadQueueFront, FThreadQueueBack: Integer;
     FFilterThread: TCustomFilterThread;
     FRemoteAssets: TResourceList;
     FDefaultStyleSheet, FDefaultScript: wvString;
@@ -339,6 +341,8 @@ begin
   FScrollPositions := TDictionary<TBufferID,TPoint>.Create;
   FRemoteAssets := TResourceList.Create;
   FPreserveScrollPosition := True;
+  FThreadQueueFront := 0;
+  FThreadQueueBack := 0;
   //self.KeyPreview := true; // special hack for input forms
   self.OnFloat := self.FormFloat;
   self.OnDock := self.FormDock;
@@ -356,10 +360,13 @@ begin
 end {TFrmWebView2Preview.FormCreate};
 { ------------------------------------------------------------------------------------------------ }
 procedure TFrmWebView2Preview.FormDestroy(Sender: TObject);
+var I: Integer;
 begin
+  for I:=0 to Length(FThreadQueue) - 1 do
+    if Assigned(FThreadQueue[I]) then
+      FreeAndNil(FThreadQueue[I]);
   FreeAndNil(FScrollPositions);
   FreeAndNil(FRemoteAssets);
-  FreeAndNil(FFilterThread);
   WbHost.Browser.CoreWebView2Controller.Close;
   inherited;
 end {TFrmWebView2Preview.FormDestroy};
@@ -410,8 +417,6 @@ begin
   try
     tmrAutorefresh.Enabled := False;
     PreserveDOM := False;
-ODS('FreeAndNil(FFilterThread);');
-    FreeAndNil(FFilterThread);
     SaveScrollPos;
     GetDirectFunction;
     ContentStream.Text := PLACEHOLDER_CONTENT;
@@ -445,12 +450,21 @@ ODS('FreeAndNil(FFilterThread);');
 
       HTML := ContentStream.Text;
       if IsCustom then begin
-//MessageBox(Npp.NppData.NppHandle, PChar(Format('FilterName: %s', [FilterName])), 'PreviewHTML', MB_ICONINFORMATION);
-        wbIEStatusTextChange(wbIE, WideFormat('Running filter %s...', [FilterName]));
+        FFilterThread := FThreadQueue[FThreadQueueFront];
+        if Assigned(FFilterThread) and FFilterThread.Suspended then begin
+ODS('Thread(0x%x) <- FThreadQueue[%d]', [FFilterThread.ThreadID, FThreadQueueFront]);
+          FFilterThread.Start;
+          FFilterThread.WaitFor;
+        end;
         if ExecuteCustomFilter(FilterName, HTML, BufferID) then begin
+          wbIEStatusTextChange(wbIE, WideFormat('Running filter %s...', [FilterName]));
           if Assigned(FScrollPositions) then
             FScrollPositions.Remove(BufferID);
-          PrevTimerID := SetTimer(Handle, 0, 800, @PreviewRefreshTimer);
+ODS('FThreadQueue[%d] <- Thread(0x%x)', [FThreadQueueBack, FFilterThread.ThreadID]);
+          FThreadQueue[FThreadQueueBack] := FFilterThread;
+          if not Assigned(FThreadQueue[FThreadQueueFront]) then
+            FThreadQueueFront := FThreadQueueBack;
+          FThreadQueueBack := (FThreadQueueBack + 1) mod Length(FThreadQueue);
           Exit;
         end else begin
           wbIEStatusTextChange(wbIE, WideFormat('Failed filter %s...', [FilterName]));
@@ -728,7 +742,8 @@ begin
     begin
       FReloadDOM := True;
       FScrollPositions.Remove(FBufferID);
-      PrevTimerID := SetTimer(Handle, 0, 100, @PreviewRefreshTimer);
+      FEnsureRendered := True;
+      ResetTimer;
     end
     else if (PosEx('#', EventArgs.Uri, Length(wbIe.Source)) <> 0) then
     begin
@@ -1134,6 +1149,7 @@ begin
    PrevTimerID := SetTimer(Handle, 0, tmrAutorefresh.Interval, @PreviewRefreshTimer);
 end;
   FFilterThread := nil;
+  FThreadQueueFront := (FThreadQueueFront + 1) mod Length(FThreadQueue);
 end {TFrmWebView2Preview.FilterThreadTerminate};
 
 
@@ -1259,7 +1275,7 @@ procedure TFrmWebView2Preview.wbIEAfterCreated(ASender: TObject);
 begin
   wbHost.UpdateSize;
   // wbHost.SetFocus; //< will hang on float!
-  PrevTimerID := SetTimer(Handle, 0, 800, @PreviewRefreshTimer);
+  ResetTimer;
 end;
 
 procedure TFrmWebView2Preview.WMMove(var AMessage : TWMMove);
